@@ -1,0 +1,129 @@
+:root {
+    --sidebar-width: 260px;
+    --primary-color: #175DDC;
+    --bg-light: #f9fafb;
+    --border-color: #e5e7eb;
+}
+
+body, html {
+    height: 100%; margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden; background-color: #f4f5f7;
+}
+
+/* --- 1. CORE LAYOUT & STRICT FLEX PHYSICS --- */
+.wrapper { display: flex; width: 100vw; height: 100dvh; overflow: hidden; position: relative; }
+
+#sidebar {
+    width: var(--sidebar-width); min-width: var(--sidebar-width); height: 100dvh;
+    transition: transform 0.3s ease; z-index: 1050; overflow-y: auto; background: #fff;
+    border-right: 1px solid var(--border-color);
+}
+
+#content { flex: 1; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; min-width: 0; }
+
+#module-container {
+    display: flex !important; flex-direction: column; flex: 1;
+    min-height: 0; overflow: hidden !important; padding: 1rem !important; 
+}
+
+.module-view { 
+    display: flex !important; flex-direction: column; flex: 1; 
+    min-height: 0; animation: fadeIn 0.3s; 
+}
+.module-view.d-none { display: none !important; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* CRITICAL FIX: Only target rows explicitly defined as h-100 to prevent Project Table overlaps */
+.module-view > .row.h-100 { display: flex; flex: 1; flex-wrap: nowrap; margin: 0; min-height: 0; height: 100%; }
+.module-view > .row.h-100 > .col-md-3, .module-view > .row.h-100 > .col-md-9 { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+
+@media (min-width: 769px) {
+    .module-view > .row.h-100 > .col-md-3 { flex: 0 0 25%; max-width: 25%; }
+    .module-view > .row.h-100 > .col-md-9 { flex: 0 0 75%; max-width: 75%; }
+}
+
+.overflow-auto { flex: 1; min-height: 0; overflow-y: auto !important; padding-bottom: 1rem; }
+.text-truncate-safe { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- 2. PASSWORD MANAGER (BITWARDEN THEME) --- */
+.pwd-folder-pane { background-color: var(--primary-color); color: #fff; transition: width 0.3s ease, padding 0.3s ease; }
+.pwd-folder-pane .nav-link { color: rgba(255,255,255,0.8); padding: 8px 16px; border-radius: 6px; margin: 2px 12px; cursor: pointer; font-size: 0.9rem; }
+.pwd-folder-pane .nav-link:hover { background-color: rgba(255,255,255,0.1); color: #fff; }
+.pwd-folder-pane .nav-link.active { background-color: rgba(255,255,255,0.2); color: #fff; font-weight: 600; }
+
+.pwd-list-pane { background-color: var(--bg-light); border-right: 1px solid var(--border-color); }
+.pwd-item-btn { background: transparent; border: none; border-bottom: 1px solid var(--border-color); padding: 12px 16px; transition: background 0.2s; width: 100%; text-align: left; display: flex; align-items: center; min-width: 0; }
+.pwd-item-btn:hover { background: #f3f4f6; }
+.pwd-item-btn.active { background: #fff; border-left: 4px solid var(--primary-color); }
+
+.pwd-detail-card { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1.5rem; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05); min-width: 0; }
+.pwd-detail-card-header { background: var(--bg-light); padding: 10px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.75rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+.pwd-detail-card-body { padding: 16px; min-width: 0; }
+.pwd-field-bg { background-color: #f9fafb; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 12px; min-width: 0; }
+
+/* --- 3. INTERNAL SCROLLING FIXES --- */
+#notes-list, #kb-list, #todo-categories { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 1rem; }
+#flashcards-view .col-md-9 { overflow-y: auto !important; overflow-x: hidden; padding-bottom: 3rem !important; }
+#study-area { width: 100%; margin-bottom: 2rem; }
+
+#note-editor-wrapper, #kb-editor-wrapper { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.ql-container.ql-snow { flex: 1; min-height: 0; display: flex; flex-direction: column; border: none !important; overflow: hidden; }
+.ql-editor { flex: 1; min-height: 0; overflow-y: auto !important; font-size: 0.95rem; padding-bottom: 4rem !important; }
+#kb-editor img, #note-editor img { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin: 10px 0; }
+.ql-editor table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.ql-editor th, .ql-editor td { border: 1px solid var(--border-color); padding: 0.75rem; text-align: left; }
+.ql-editor th { background-color: #f8f9fa; font-weight: bold; }
+
+/* --- 4. COMPACT PROJECT TABLE --- */
+#project-matrix-table td, #project-matrix-table th { padding: 0.35rem 0.75rem !important; vertical-align: middle; }
+#project-matrix-table .btn { padding: 0.1rem 0.4rem; font-size: 0.8rem; }
+.project-header-row td { font-size: 0.95rem !important; }
+
+/* --- 5. UI COMPONENTS --- */
+.flip-card { perspective: 1000px; height: 300px; cursor: pointer; width: 100%; max-width: 500px; }
+.flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+.flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+.flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 15px; padding: 20px; }
+.flip-card-back { transform: rotateY(180deg); }
+.fc-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.fc-gradient-back { background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); color: #333; border: 2px solid #667eea; }
+
+#sidebar ul li a { padding: 10px 20px; display: flex; align-items: center; color: var(--bs-body-color); text-decoration: none; border-radius: 6px; margin: 4px 12px; transition: background 0.2s; font-size: 0.95rem; }
+#sidebar ul li a:hover, #sidebar ul li.active a { background: rgba(23, 93, 220, 0.1); color: var(--primary-color); font-weight: 600; }
+#sidebar ul li a i { font-size: 1.1rem; margin-right: 15px; }
+.btn-ghost { background: transparent; border: none; color: var(--bs-body-color); }
+.btn-ghost:hover { background: var(--bs-tertiary-bg); }
+.cursor-pointer { cursor: pointer; }
+
+/* --- 6. MOBILE RESPONSIVENESS FIXES --- */
+.wrapper-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1040; }
+
+@media (max-width: 768px) {
+    #sidebar { position: fixed; left: -100%; transform: translateX(0); box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
+    #sidebar.show { left: 0; }
+    .wrapper-overlay.show { display: block; }
+    
+    #module-container { padding: 0.5rem !important; overflow-y: auto !important; }
+    
+    .module-view > .row.h-100 { flex-direction: column; height: auto !important; flex: none !important; }
+    .module-view > .row.h-100 > .col-md-3, .module-view > .row.h-100 > .col-md-9 { height: auto !important; flex: none !important; }
+    
+    .module-view > .row.h-100 > .col-md-3 {
+        width: 100%; max-width: 100%; border-right: none !important; border-bottom: 1px solid var(--border-color);
+        max-height: 200px; overflow-y: auto;
+    }
+    .module-view > .row.h-100 > .col-md-9 { width: 100%; max-width: 100%; }
+
+    #projects-view .row > div { width: 100%; margin-bottom: 1rem; }
+    .table-responsive { overflow-x: auto !important; }
+
+    #pwd-right-pane.d-none { display: none !important; }
+    #pwd-right-pane:not(.d-none) { display: flex !important; position: absolute; inset: 0; z-index: 10; background: #fff; }
+}
+
+iframe {
+            width: 100%;
+            height: 100vh;
+            border: none;
+        }

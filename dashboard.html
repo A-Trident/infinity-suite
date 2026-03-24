@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinity Suite | Dashboard</title>
+    <!-- Favicon -->
+<link rel="icon" type="image/png" href="./AVSA_icon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script>window.Quill = Quill;</script>
+    <script src="https://cdn.jsdelivr.net/npm/quill-image-resize-js@3.0.0/build/quill-image-resize.min.js"></script>
+</head>
+<body>
+    <div class="wrapper">
+        <div id="wrapper-overlay" class="wrapper-overlay"></div>
+        
+        <nav id="sidebar">
+            <div class="sidebar-header p-3 d-flex justify-content-between align-items-center mb-2">
+                <h5 class="m-0 fw-bold brand-text text-primary"><i class="bi bi-infinity"></i> Infinity</h5>
+                <button id="close-sidebar-mobile" class="btn btn-sm btn-ghost d-md-none"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <ul class="list-unstyled components p-0">
+                <li class="active"><a href="#" data-target="todo-view"><i class="bi bi-check2-square"></i> <span>To-Do</span></a></li>
+                <li><a href="#" data-target="notes-view"><i class="bi bi-journal-text"></i> <span>Notes</span></a></li>
+                <li><a href="#" data-target="projects-view"><i class="bi bi-kanban"></i> <span>Projects</span></a></li>
+                <li><a href="#" data-target="passwords-view"><i class="bi bi-shield-lock"></i> <span>Passwords</span></a></li>
+                <li><a href="#" data-target="pdf-tool-view"><i class="bi bi-file-earmark-lock"></i> <span>PDF Unlocker</span></a></li>
+                
+                <li><a href="#" data-target="knowledge-view"><i class="bi bi-book"></i> <span>Knowledge Base</span></a></li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            <nav class="navbar border-bottom bg-white px-3 flex-shrink-0">
+                <div class="container-fluid px-0 d-flex justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <button id="toggle-sidebar" class="btn btn-ghost me-2 d-md-none"><i class="bi bi-list fs-4"></i></button>
+                        <span class="navbar-brand mb-0 h5 fw-bold" id="current-module-title">To-Do</span>
+                    </div>
+                    <div>
+                        <button id="theme-toggle" class="btn btn-ghost me-2"><i class="bi bi-moon"></i></button>
+                        <button id="logout-btn" class="btn btn-outline-danger btn-sm">Logout</button>
+                    </div>
+                </div>
+            </nav>
+
+            <main id="module-container" class="bg-body-secondary">
+                
+                <div id="todo-view" class="module-view h-100">
+                    <div class="row h-100 g-0 rounded shadow-sm overflow-hidden bg-white">
+                        <div class="col-md-3 border-end bg-white p-3">
+                            <h6 class="text-muted small fw-bold mb-3">MY LISTS</h6>
+                            <div class="list-group list-group-flush" id="todo-categories">
+                                <button class="list-group-item list-group-item-action small border-0" data-category="My Day"><i class="bi bi-sun text-warning me-2"></i> My Day</button>
+                                <button class="list-group-item list-group-item-action active small border-0" data-category="Tasks"><i class="bi bi-house-door text-primary me-2"></i> Tasks</button>
+                                <button class="list-group-item list-group-item-action small border-0" data-category="Important"><i class="bi bi-star text-danger me-2"></i> Important</button>
+                                <button class="list-group-item list-group-item-action small border-0" data-category="Planned"><i class="bi bi-calendar-event text-success me-2"></i> Planned</button>
+                            </div>
+                        </div>
+                        <div class="col-md-9 p-3 p-md-4 bg-light d-flex flex-column">
+                            <h4 id="current-todo-list-title" class="fw-bold text-dark mb-3 flex-shrink-0">Tasks</h4>
+                            <form id="todo-form" class="card shadow-sm border-0 mb-3 flex-shrink-0">
+                                <div class="card-body p-2 d-flex align-items-center gap-2">
+                                    <input type="text" id="new-todo-title" class="form-control border-0 shadow-none bg-transparent" placeholder="Add a task..." required>
+                                    <input type="date" id="new-todo-date" class="form-control form-control-sm border-0 w-auto text-muted">
+                                    <button type="submit" id="add-todo-btn" class="btn btn-primary btn-sm px-3">Add</button>
+                                </div>
+                            </form>
+                            <div class="table-responsive bg-white rounded shadow-sm border flex-grow-1">
+                                <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;"><tbody id="todo-list"></tbody></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="notes-view" class="module-view d-none h-100">
+                    <div class="row h-100 g-0 rounded shadow-sm overflow-hidden bg-white">
+                        <div class="col-md-3 border-end bg-white p-3 z-1">
+                            <button id="new-note-btn" class="btn btn-primary w-100 shadow-sm mb-3"><i class="bi bi-plus-lg"></i> New Note</button>
+                            <div id="notes-list" class="list-group list-group-flush"></div>
+                        </div>
+                        <div class="col-md-9 d-flex flex-column bg-white position-relative">
+                            <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-shrink-0 gap-2">
+                                <input type="text" id="note-title" class="form-control fs-5 fw-bold border-0 shadow-none px-0" placeholder="Untitled Note" readonly>
+                                <div class="d-flex gap-2">
+                                    <button id="delete-note-btn" class="btn btn-outline-danger btn-sm d-none shadow-sm"><i class="bi bi-trash"></i></button>
+                                    <button id="edit-note-btn" class="btn btn-outline-secondary btn-sm d-none shadow-sm"><i class="bi bi-pencil"></i> Edit</button>
+                                    <button id="save-note-btn" class="btn btn-success btn-sm d-none shadow-sm"><i class="bi bi-check2"></i> Save</button>
+                                </div>
+                            </div>
+                            <div id="note-editor-wrapper" class="flex-grow-1 d-flex flex-column overflow-hidden">
+                                <div id="note-toolbar" class="d-none border-bottom bg-light">
+                                    <span class="ql-formats"><select class="ql-font"></select><select class="ql-size"></select></span>
+                                    <span class="ql-formats"><button class="ql-bold"></button><button class="ql-italic"></button></span>
+                                    <span class="ql-formats"><select class="ql-color"></select><select class="ql-background"></select></span>
+                                    <span class="ql-formats"><button class="ql-list" value="ordered"></button><button class="ql-list" value="bullet"></button></span>
+                                </div>
+                                <div id="note-editor"></div>
+                            </div>
+                            <div id="note-spinner" class="position-absolute inset-0 bg-white bg-opacity-75 d-flex justify-content-center align-items-center d-none z-3"><div class="spinner-border text-primary"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="projects-view" class="module-view d-none h-100 flex-column">
+                    <div class="row g-3 mb-3 flex-shrink-0">
+                        <div class="col-md-4 d-flex flex-column gap-2">
+                            <div class="card shadow-sm border-0 bg-primary text-white flex-grow-1"><div class="card-body py-2"><h6 class="text-white-50 small mb-0">Total Projects</h6><h3 id="stat-total-projects" class="m-0 fw-bold">0</h3></div></div>
+                            <div class="card shadow-sm border-0 bg-success text-white flex-grow-1"><div class="card-body py-2"><h6 class="text-white-50 small mb-0">Avg Health</h6><h3 id="stat-avg-progress" class="m-0 fw-bold">0%</h3></div></div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card shadow-sm border-0 h-100 p-2 bg-white">
+                                <div style="position: relative; height: 130px; width: 100%;"><canvas id="projectProgressChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 flex-shrink-0">
+                        <div class="input-group shadow-sm" style="max-width: 300px;">
+                            <span class="input-group-text bg-white border-end-0 py-1"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="project-search-input" class="form-control form-control-sm border-start-0 ps-0" placeholder="Search projects...">
+                        </div>
+                        <div>
+                            <button id="export-excel-btn" class="btn btn-outline-success btn-sm shadow-sm py-1"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+                            <button id="export-pdf-btn" class="btn btn-outline-danger btn-sm shadow-sm py-1"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                            <button class="btn btn-primary btn-sm shadow-sm py-1" data-bs-toggle="modal" data-bs-target="#projectModal"><i class="bi bi-plus-lg"></i> Project</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive flex-grow-1 bg-white border rounded shadow-sm">
+                        <table class="table table-bordered table-sm table-hover mb-0 align-middle" id="project-matrix-table" style="min-width: 700px;">
+                            <thead class="bg-white sticky-top" style="z-index: 10;">
+                                <tr class="text-secondary" style="font-size: 0.8rem;"><th class="ps-3 border-bottom">PROJECT / TASKS</th><th class="border-bottom">COMMENT</th><th style="width: 150px;" class="border-bottom">PROGRESS</th><th style="width: 100px;" class="text-center border-bottom">ACTIONS</th></tr>
+                            </thead>
+                            <tbody id="projects-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="passwords-view" class="module-view d-none h-100 flex-column">
+                    <div id="master-password-screen" class="card border-0 shadow-sm h-100 flex-grow-1 d-flex flex-column justify-content-center align-items-center bg-white">
+                        <i class="bi bi-shield-lock text-primary mb-3" style="font-size: 4rem;"></i>
+                        <h4 class="fw-bold text-dark">Vault Locked</h4>
+                        <p class="text-muted small">Enter your master password to access credentials.</p>
+                        <div class="input-group mt-3 shadow-sm" style="max-width: 350px;">
+                            <input type="password" id="master-password-input" class="form-control bg-light" placeholder="Master Password">
+                            <button id="unlock-vault-btn" class="btn btn-primary px-4 fw-bold">Unlock</button>
+                        </div>
+                        <div id="vault-unlock-spinner" class="spinner-border text-primary mt-4 d-none"></div>
+                    </div>
+
+                    <div id="vault-screen" class="d-none h-100 w-100">
+                        <div class="d-flex h-100 w-100 overflow-hidden bg-white rounded shadow-sm border">
+                            
+                            <div id="pwd-left-pane" class="d-none d-md-flex flex-column flex-shrink-0 pwd-folder-pane" style="width: 240px;">
+                                <div class="p-3 d-flex align-items-center gap-2 border-bottom border-light border-opacity-25">
+                                    <i class="bi bi-shield-check fs-4"></i>
+                                    <h6 class="m-0 fw-bold">Passwords</h6>
+                                </div>
+                                <div class="flex-grow-1 overflow-auto py-2">
+                                    <ul class="nav flex-column mb-auto" id="folder-list">
+                                        </ul>
+                                </div>
+                                <div class="p-3 border-top border-light border-opacity-25">
+                                    <button class="btn btn-light btn-sm w-100 fw-bold text-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#folderModal">
+                                        <i class="bi bi-folder-plus"></i> New Folder
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column border-end bg-light" style="width: 320px; flex-shrink: 0;" id="pwd-middle-pane">
+                                <div class="p-2 border-bottom bg-white d-flex align-items-center gap-2">
+                                    <button class="btn btn-sm btn-light border shadow-sm d-none d-md-block flex-shrink-0" id="toggle-folder-pane" title="Toggle Folders"><i class="bi bi-layout-sidebar"></i></button>
+                                    <div class="input-group input-group-sm flex-grow-1">
+                                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                        <input type="text" id="pwd-search-input" class="form-control border-start-0 bg-light" placeholder="Search vault...">
+                                    </div>
+                                    <button class="btn btn-primary btn-sm shadow-sm flex-shrink-0" id="new-pwd-btn" title="Add Item"><i class="bi bi-plus-lg"></i></button>
+                                </div>
+                                <div class="flex-grow-1 overflow-auto p-0" id="password-list">
+                                    </div>
+                            </div>
+
+                            <div class="flex-grow-1 d-flex flex-column position-relative bg-white" style="min-width:0;" id="pwd-right-pane">
+                                <div id="pwd-action-spinner" class="position-absolute inset-0 bg-white bg-opacity-75 d-flex justify-content-center align-items-center z-3 d-none"><div class="spinner-border text-primary"></div></div>
+                                
+                                <div id="pwd-details-empty" class="h-100 d-flex flex-column justify-content-center align-items-center text-muted bg-body-secondary">
+                                    <i class="bi bi-safe fs-1 mb-2 opacity-50"></i>
+                                    <p>Select an item to view details</p>
+                                </div>
+
+                                <div id="pwd-details-content" class="d-none h-100 flex-column bg-body-secondary" style="min-width:0;">
+                                    <div class="p-3 border-bottom d-flex align-items-center gap-3 bg-white shadow-sm z-1 flex-shrink-0" style="min-width:0;">
+                                        <button class="btn btn-light border btn-sm d-md-none flex-shrink-0" id="pwd-back-btn"><i class="bi bi-chevron-left"></i> Back</button>
+                                        <h5 class="m-0 fw-bold text-dark text-truncate-safe" id="det-title">Item Details</h5>
+                                        <div class="ms-auto d-flex gap-2 flex-shrink-0">
+                                            <button class="btn btn-outline-secondary btn-sm" id="detail-edit-btn"><i class="bi bi-pencil"></i> Edit</button>
+                                            <button class="btn btn-outline-danger btn-sm" id="detail-delete-btn"><i class="bi bi-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 overflow-auto p-4" id="det-body">
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pdf-tool-view" class="module-view d-none h-100 flex-column">
+                    <div class="card shadow-sm h-100 flex-grow-1 border-0 overflow-hidden">
+                        <iframe src="https://a-trident.github.io/pdf-unlocker/" class="w-100 h-100 border-0" title="PDF Unlocker"></iframe>
+                    </div>
+                </div>
+
+                
+
+                <div id="knowledge-view" class="module-view d-none h-100">
+                    <div class="row h-100 g-0 rounded shadow-sm overflow-hidden bg-white">
+                        <div class="col-md-3 border-end bg-white p-3 z-1">
+                            <button class="btn btn-primary w-100 mb-3 shadow-sm" id="new-kb-btn"><i class="bi bi-plus-lg"></i> New Article</button>
+                            <div class="input-group shadow-sm mb-3">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="kb-search" class="form-control border-start-0 ps-0" placeholder="Search...">
+                            </div>
+                            <div id="kb-list" class="list-group list-group-flush"></div>
+                        </div>
+                        <div class="col-md-9 d-flex flex-column bg-white position-relative">
+                            <div id="kb-spinner" class="position-absolute inset-0 bg-white bg-opacity-75 d-flex justify-content-center align-items-center z-3 d-none"><div class="spinner-border text-primary"></div></div>
+                            <div class="p-3 border-bottom d-flex justify-content-between align-items-start flex-wrap gap-2 flex-shrink-0">
+                                <div class="d-flex flex-column flex-grow-1" style="max-width: 60%;">
+                                    <input type="text" id="kb-title" class="form-control fs-4 fw-bold border-0 shadow-none px-0" placeholder="Article Title" readonly>
+                                    <div class="d-flex align-items-center mt-1">
+                                        <input type="text" id="kb-category" class="form-control form-control-sm border-0 shadow-none text-muted p-0 me-3" placeholder="Category" style="width: 100px;" readonly>
+                                        <small id="kb-last-updated" class="text-muted" style="font-size: 0.75rem;"></small>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2 mt-2 mt-sm-0">
+                                    <button id="export-kb-btn" class="btn btn-outline-primary btn-sm d-none shadow-sm" title="Export PDF"><i class="bi bi-file-pdf"></i></button>
+                                    <button id="delete-kb-btn" class="btn btn-outline-danger btn-sm d-none shadow-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                    <button id="edit-kb-btn" class="btn btn-outline-secondary btn-sm d-none shadow-sm"><i class="bi bi-pencil"></i> Edit</button>
+                                    <button id="save-kb-btn" class="btn btn-success btn-sm d-none shadow-sm"><i class="bi bi-check2"></i> Publish</button>
+                                </div>
+                            </div>
+                            <div id="kb-editor-wrapper" class="flex-grow-1 d-flex flex-column overflow-hidden">
+                                <div id="kb-toolbar" class="d-none border-bottom bg-light">
+                                    <span class="ql-formats"><select class="ql-header"></select></span>
+                                    <span class="ql-formats"><button class="ql-bold"></button><button class="ql-italic"></button></span>
+                                    <span class="ql-formats"><select class="ql-color"></select><select class="ql-background"></select></span>
+                                    <span class="ql-formats"><button class="ql-list" value="ordered"></button><button class="ql-list" value="bullet"></button></span>
+                                    <span class="ql-formats">
+                                        <button class="ql-table-insert" title="Table"><i class="bi bi-table"></i></button>
+                                        <button class="ql-shape-insert" title="Divider"><i class="bi bi-dash-lg"></i></button>
+                                        <button class="ql-image"></button>
+                                    </span>
+                                </div>
+                                <div id="kb-editor"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div class="modal fade" id="projectModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold">New Project</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="new-project-name" class="form-control mb-3 shadow-sm" placeholder="Project Name"><select id="new-project-color" class="form-select shadow-sm"><option value="table-primary">Blue</option><option value="table-success">Green</option><option value="table-warning">Yellow</option><option value="table-danger">Red</option><option value="table-secondary">Gray</option></select></div><div class="modal-footer border-top-0"><button id="save-project-btn" class="btn btn-primary w-100">Create</button></div></div></div></div>
+    
+    <div class="modal fade" id="taskModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold" id="taskModalTitle">Task Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="task-id"><input type="hidden" id="task-project-id"><label class="form-label small fw-bold text-muted">Task Name</label><input type="text" id="task-name" class="form-control mb-3 shadow-sm" placeholder="Task Name"><label class="form-label small fw-bold text-muted">Due Date</label><input type="date" id="task-due-date" class="form-control mb-3 shadow-sm"><label class="form-label small fw-bold text-muted">Comment</label><input type="text" id="task-comment" class="form-control mb-3 shadow-sm" placeholder="Comment"><label class="form-label small fw-bold text-muted">Status</label><select id="task-progress" class="form-select shadow-sm"><option value="ToDo">ToDo</option><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></div><div class="modal-footer border-top-0"><button id="save-task-btn" class="btn btn-primary w-100">Save Task</button></div></div></div></div>
+    
+    <div class="modal fade" id="folderModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold">New Folder</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="new-folder-name" class="form-control shadow-sm" placeholder="Folder Name (e.g., Work, Personal)"></div><div class="modal-footer border-top-0"><button type="button" class="btn btn-primary w-100" id="save-folder-btn">Save Folder</button></div></div></div></div>
+    
+    <div class="modal fade" id="passwordModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold" id="passwordModalTitle">Add Credential</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="pwd-id">
+                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Service / Name</label><input type="text" id="pwd-service" class="form-control shadow-sm" placeholder="e.g., Netflix"></div>
+                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Website URL</label><input type="url" id="pwd-website" class="form-control shadow-sm" placeholder="https://netflix.com"></div>
+                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Folder</label><select id="pwd-folder" class="form-select shadow-sm"><option value="">No Folder</option></select></div>
+                    <div class="mb-3"><label class="form-label small fw-bold text-muted">Username / Email</label><input type="text" id="pwd-username" class="form-control shadow-sm" placeholder="user@example.com"></div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Password</label>
+                        <div class="input-group shadow-sm">
+                            <input type="password" id="pwd-password" class="form-control" placeholder="••••••••">
+                            <button class="btn btn-outline-secondary" type="button" id="pwd-toggle-vis"><i class="bi bi-eye"></i></button>
+                            <button class="btn btn-outline-secondary" type="button" id="pwd-gen-btn" title="Generate Random Password"><i class="bi bi-magic"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0"><button type="button" class="btn btn-primary w-100" id="save-pwd-btn">Encrypt & Save</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
