@@ -14,6 +14,7 @@
     <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -25,10 +26,13 @@
         <div id="wrapper-overlay" class="wrapper-overlay"></div>
         
         <nav id="sidebar">
+            
             <div class="sidebar-header p-3 d-flex justify-content-between align-items-center mb-2">
                 <h5 class="m-0 fw-bold brand-text text-primary"><i class="bi bi-infinity"></i> Infinity</h5>
                 <button id="close-sidebar-mobile" class="btn btn-sm btn-ghost d-md-none"><i class="bi bi-x-lg"></i></button>
             </div>
+
+
             <ul class="list-unstyled components p-0">
                 <li class="active"><a href="#" data-target="todo-view"><i class="bi bi-check2-square"></i> <span>To-Do</span></a></li>
                 <li><a href="#" data-target="notes-view"><i class="bi bi-journal-text"></i> <span>Notes</span></a></li>
@@ -58,6 +62,10 @@
                 <div id="todo-view" class="module-view h-100">
                     <div class="row h-100 g-0 rounded shadow-sm overflow-hidden bg-white">
                         <div class="col-md-3 border-end bg-white p-3">
+                            <div class="input-group input-group-sm shadow-sm mb-3">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                    <input type="text" id="todo-search-input" class="form-control border-start-0 ps-0" placeholder="Search tasks...">
+                            </div>
                             <h6 class="text-muted small fw-bold mb-3">MY LISTS</h6>
                             <div class="list-group list-group-flush" id="todo-categories">
                                 <button class="list-group-item list-group-item-action small border-0" data-category="My Day"><i class="bi bi-sun text-warning me-2"></i> My Day</button>
@@ -65,6 +73,7 @@
                                 <button class="list-group-item list-group-item-action small border-0" data-category="Important"><i class="bi bi-star text-danger me-2"></i> Important</button>
                                 <button class="list-group-item list-group-item-action small border-0" data-category="Planned"><i class="bi bi-calendar-event text-success me-2"></i> Planned</button>
                             </div>
+                            <button id="add-todo-section-btn" class="btn btn-sm btn-light text-primary w-100 mt-2 shadow-sm fw-bold"><i class="bi bi-plus-lg"></i> New Section</button>
                         </div>
                         <div class="col-md-9 p-3 p-md-4 bg-light d-flex flex-column">
                             <h4 id="current-todo-list-title" class="fw-bold text-dark mb-3 flex-shrink-0">Tasks</h4>
@@ -85,9 +94,15 @@
                 <div id="notes-view" class="module-view d-none h-100">
                     <div class="row h-100 g-0 rounded shadow-sm overflow-hidden bg-white">
                         <div class="col-md-3 border-end bg-white p-3 z-1">
+                            <div class="input-group input-group-sm shadow-sm mb-3 flex-shrink-0">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                    <input type="text" id="note-search-input" class="form-control border-start-0 ps-0" placeholder="Search notes...">
+                            </div>
+    
                             <button id="new-note-btn" class="btn btn-primary w-100 shadow-sm mb-3"><i class="bi bi-plus-lg"></i> New Note</button>
                             <div id="notes-list" class="list-group list-group-flush"></div>
                         </div>
+                        
                         <div class="col-md-9 d-flex flex-column bg-white position-relative">
                             <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-shrink-0 gap-2">
                                 <input type="text" id="note-title" class="form-control fs-5 fw-bold border-0 shadow-none px-0" placeholder="Untitled Note" readonly>
@@ -112,17 +127,18 @@
                 </div>
 
                 <div id="projects-view" class="module-view d-none h-100 flex-column">
-					<div id="projects-chart-section" class="row g-3 mb-3 flex-shrink-0">
-                        <div class="col-md-4 d-flex flex-column gap-2">
-                            <div class="card shadow-sm border-0 bg-primary text-white flex-grow-1"><div class="card-body py-2"><h6 class="text-white-50 small mb-0">Total Projects</h6><h3 id="stat-total-projects" class="m-0 fw-bold">0</h3></div></div>
-                            <div class="card shadow-sm border-0 bg-success text-white flex-grow-1"><div class="card-body py-2"><h6 class="text-white-50 small mb-0">Avg Health</h6><h3 id="stat-avg-progress" class="m-0 fw-bold">0%</h3></div></div>
+                        <div id="projects-stats-section" class="row g-3 mb-3 flex-shrink-0">
+                             <div class="col-md-6">
+                        <div class="card shadow-sm border-0 bg-primary text-white h-100">
+                        <div class="card-body py-2"><h6 class="text-white-50 small mb-0">Total Projects</h6><h3 id="stat-total-projects" class="m-0 fw-bold">0</h3></div>
                         </div>
-                        <div class="col-md-8">
-                            <div class="card shadow-sm border-0 h-100 p-2 bg-white">
-                                <div style="position: relative; height: 130px; width: 100%;"><canvas id="projectProgressChart"></canvas></div>
-                            </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 bg-success text-white h-100">
+                        <div class="card-body py-2"><h6 class="text-white-50 small mb-0">Avg Health</h6><h3 id="stat-avg-progress" class="m-0 fw-bold">0%</h3></div>
                         </div>
                     </div>
+                </div>
                     
                     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 flex-shrink-0">
                         <div class="input-group shadow-sm" style="max-width: 300px;">
@@ -130,7 +146,7 @@
                             <input type="text" id="project-search-input" class="form-control form-control-sm border-start-0 ps-0" placeholder="Search projects...">
                         </div>
                         <div>
-                            <button id="toggle-chart-btn" class="btn btn-outline-secondary btn-sm shadow-sm py-1 me-1"><i class="bi bi-bar-chart"></i> Toggle Chart</button>
+                           
     <button id="export-excel-btn" class="btn btn-outline-success btn-sm shadow-sm py-1"><i class="bi bi-file-earmark-excel"></i> Excel</button>
                             <button id="export-pdf-btn" class="btn btn-outline-danger btn-sm shadow-sm py-1"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                             <button class="btn btn-primary btn-sm shadow-sm py-1" data-bs-toggle="modal" data-bs-target="#projectModal"><i class="bi bi-plus-lg"></i> Project</button>

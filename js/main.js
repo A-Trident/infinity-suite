@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const isAuthPage = window.location.pathname.includes('index.html') || window.location.pathname === '/';
             if (session) { currentUser = session.user; if (isAuthPage) window.location.href = 'dashboard.html'; } 
             else if (!isAuthPage) { window.location.href = 'index.html'; }
+            
         } catch (err) { console.error(err); }
     };
     await checkSession();
@@ -81,11 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.location.href = 'index.html'; 
     });
 
-    // --- NEW: Toggle Chart Visibility ---
-        document.getElementById('toggle-chart-btn')?.addEventListener('click', () => {
-            const chartSection = document.getElementById('projects-chart-section');
-            chartSection.classList.toggle('d-none');
-        });
+
 
     // --- 3. UI ROUTING & RESPONSIVENESS ---
     const sidebar = document.getElementById('sidebar');
@@ -181,6 +178,47 @@ document.addEventListener('DOMContentLoaded', async () => {
             } catch (err) { showErr("Failed to save task", err); } finally { btn.innerHTML = 'Add'; btn.disabled = false; }
         });
         fetchTodos();
+
+        let rawTodos = []; // Add this near 'let currentCategory = 'Tasks';'
+
+        // Search Listener
+        document.getElementById('todo-search-input')?.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#todo-list tr').forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // Add Custom Section
+        document.getElementById('add-todo-section-btn')?.addEventListener('click', () => {
+            const sectionName = prompt("Enter new section name:");
+            if(sectionName && sectionName.trim() !== "") {
+                const btn = document.createElement('button');
+                btn.className = 'list-group-item list-group-item-action small border-0 custom-section';
+                btn.dataset.category = sectionName.trim();
+                btn.innerHTML = `<i class="bi bi-list-task text-secondary me-2"></i> ${sectionName.trim()}`;
+                
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('#todo-categories button').forEach(b => b.classList.remove('active')); 
+                    e.currentTarget.classList.add('active');
+                    currentCategory = e.currentTarget.dataset.category; 
+                    document.getElementById('current-todo-list-title').innerHTML = e.currentTarget.innerHTML; 
+                    fetchTodos();
+                });
+                
+                document.getElementById('todo-categories').appendChild(btn);
+            }
+        });
+
+        // Add this inside the successful part of `fetchTodos()`, right after rendering the `<tr>` elements:
+        if (typeof Sortable !== 'undefined') {
+            new Sortable(document.getElementById('todo-list'), {
+                animation: 150,
+                ghostClass: 'bg-light',
+                onEnd: function (evt) { console.log('Task moved. DB update required for persistence.'); }
+            });
+        }
     }
 
     // ==========================================
@@ -231,6 +269,24 @@ document.addEventListener('DOMContentLoaded', async () => {
             } catch(err) { showErr("Failed to save note", err); } finally { spinner.classList.add('d-none'); }
         });
         fetchNotes();
+
+        // Search Listener
+        document.getElementById('note-search-input')?.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#notes-list button').forEach(btn => {
+                const text = btn.innerText.toLowerCase();
+                btn.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // Add this inside the successful part of `fetchNotes()`, right after rendering the buttons:
+        if (typeof Sortable !== 'undefined') {
+            new Sortable(document.getElementById('notes-list'), {
+                animation: 150,
+                ghostClass: 'bg-light',
+                onEnd: function (evt) { console.log('Note moved. DB update required for persistence.'); }
+            });
+        }
     }
 
     // ==========================================
@@ -294,13 +350,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('stat-total-projects').textContent = projectsToRender.length; 
             document.getElementById('stat-avg-progress').textContent = projectsToRender.length > 0 ? `${Math.round(globalTotalProgress / projectsToRender.length)}%` : '0%';
             
-            const canvas = document.getElementById('projectProgressChart');
-            if(canvas) {
-                if (projectChartInstance) projectChartInstance.destroy(); 
-                projectChartInstance = new Chart(canvas.getContext('2d'), { type: 'bar', data: { labels: chartLabels, datasets: [{ label: 'Completion %', data: chartData, backgroundColor: 'rgba(74, 144, 226, 0.8)' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } } });
-            }
-            attachProjectEvents();
+          
+            attachProjectEvents();            
         };
+
 
         const attachProjectEvents = () => {
             document.querySelectorAll('.project-header-row').forEach(row => {
@@ -381,14 +434,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>'; btn.disabled = true;
             setTimeout(() => {
                 try {
-                    const { jsPDF } = window.jspdf; const doc = new jsPDF('p', 'mm', 'a4'); 
-                    doc.setFontSize(18); doc.text("Project Portfolio Report", 14, 20); doc.setFontSize(10); doc.setTextColor(100); doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 26);
-                    const canvas = document.getElementById('projectProgressChart');
-                    if(canvas) { const chartImgUrl = canvas.toDataURL("image/png", 1.0); doc.addImage(chartImgUrl, 'PNG', 14, 32, 180, 50); }
-                    const tableRows = currentExportData.map(row => [row["Project / Tasks"], row.Comment, row.Progress]);
-                    doc.autoTable({ startY: 90, head: [['Project / Tasks', 'Comment', 'Progress']], body: tableRows, theme: 'grid', headStyles: { fillColor: [74, 144, 226] }, styles: { fontSize: 9 }, didParseCell: function(data) { if (data.row.raw[0] && !data.row.raw[0].startsWith('    ')) { data.cell.styles.fontStyle = 'bold'; data.cell.styles.fillColor = [245, 245, 245]; } } });
-                    doc.save(`Project_Report_${new Date().toISOString().slice(0,10)}.pdf`);
-                } finally { btn.innerHTML = originalText; btn.disabled = false; }
+    const { jsPDF } = window.jspdf; const doc = new jsPDF('p', 'mm', 'a4'); 
+    doc.setFontSize(18); doc.text("Project Portfolio Report", 14, 20); doc.setFontSize(10); doc.setTextColor(100); doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 26);
+    
+    const tableRows = currentExportData.map(row => [row["Project / Tasks"], row.Comment, row.Progress]);
+    doc.autoTable({ startY: 35, head: [['Project / Tasks', 'Comment', 'Progress']], body: tableRows, theme: 'grid', headStyles: { fillColor: [74, 144, 226] }, styles: { fontSize: 9 }, didParseCell: function(data) { if (data.row.raw[0] && !data.row.raw[0].startsWith('    ')) { data.cell.styles.fontStyle = 'bold'; data.cell.styles.fillColor = [245, 245, 245]; } } });
+    doc.save(`Project_Report_${new Date().toISOString().slice(0,10)}.pdf`);
+} finally { btn.innerHTML = originalText; btn.disabled = false; }
             }, 50);
         });
         fetchProjects();
