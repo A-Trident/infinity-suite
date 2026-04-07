@@ -2,7 +2,6 @@
 const SUPABASE_URL = 'https://xxydrywfcljjcxlfmfky.supabase.co'; // <--- CHANGE THIS
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4eWRyeXdmY2xqamN4bGZtZmt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzNDgwOTQsImV4cCI6MjA4OTkyNDA5NH0.hS7VcTqNG_M59987N0C5qp1GGJSPuy1pE8tb-TKe09s'; // <--- CHANGE THIS
 
-
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
 
@@ -16,25 +15,17 @@ const showErr = (msg, err) => { console.error(msg, err); alert(`❌ ${msg}\n${er
 
 const copyToClipboardFallback = async (text, buttonElement) => {
     try {
-        if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-        } else {
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); } 
+        else {
+            const textArea = document.createElement("textarea"); textArea.value = text;
             textArea.style.position = "fixed"; textArea.style.left = "-999999px"; textArea.style.top = "-999999px";
-            document.body.appendChild(textArea);
-            textArea.focus(); textArea.select();
-            document.execCommand('copy');
-            textArea.remove();
+            document.body.appendChild(textArea); textArea.focus(); textArea.select();
+            document.execCommand('copy'); textArea.remove();
         }
-        const icon = buttonElement.querySelector('i'); 
-        const originalClass = icon.className;
+        const icon = buttonElement.querySelector('i'); const originalClass = icon.className;
         icon.className = 'bi bi-check2 text-success fw-bold';
         setTimeout(() => icon.className = originalClass, 2000);
-    } catch (err) {
-        console.error("Clipboard copy failed:", err);
-        alert("Failed to copy automatically. Please copy manually.");
-    }
+    } catch (err) { alert("Failed to copy automatically. Please copy manually."); }
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -54,24 +45,61 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('login-btn').addEventListener('click', async (e) => {
             e.preventDefault(); 
             const email = document.getElementById('email').value, password = document.getElementById('password').value, errDiv = document.getElementById('auth-error');
+            const loginBtn = document.getElementById('login-btn');
+            const loginText = document.getElementById('login-text');
+            const loginLoader = document.getElementById('login-loader');
+
             if (!email || !password) { errDiv.textContent = "Enter email and password."; errDiv.classList.remove('d-none'); return; }
+
+            // Engage loader
+            loginBtn.disabled = true;
+            loginText.textContent = "Logging In...";
+            loginLoader.classList.remove('d-none');
+            errDiv.classList.add('d-none');
+
             const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) { errDiv.textContent = error.message; errDiv.classList.remove('d-none'); } else { window.location.href = 'dashboard.html'; }
-        });
-        document.getElementById('signup-btn').addEventListener('click', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('email').value, password = document.getElementById('password').value, errDiv = document.getElementById('auth-error');
-            const { error } = await supabaseClient.auth.signUp({ email, password });
-            if (error) { errDiv.textContent = error.message; errDiv.classList.remove('d-none'); } else { alert('Signup successful! Log in.'); }
+            
+            if (error) { 
+                errDiv.textContent = error.message; errDiv.classList.remove('d-none'); 
+                // Only revert UI if error occurs. On success, it redirects while spinning.
+                loginBtn.disabled = false;
+                loginText.textContent = "Log In";
+                loginLoader.classList.add('d-none');
+            } else { 
+                window.location.href = 'dashboard.html'; 
+            }
         });
         return; 
     }
-    document.getElementById('logout-btn')?.addEventListener('click', async () => { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; });
+
+    // Logout Handler with Loader
+    document.getElementById('logout-btn')?.addEventListener('click', async (e) => { 
+        const btn = e.currentTarget;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging out...';
+        btn.disabled = true;
+        await supabaseClient.auth.signOut(); 
+        window.location.href = 'index.html'; 
+    });
+
+    // --- NEW: Toggle Chart Visibility ---
+        document.getElementById('toggle-chart-btn')?.addEventListener('click', () => {
+            const chartSection = document.getElementById('projects-chart-section');
+            chartSection.classList.toggle('d-none');
+        });
 
     // --- 3. UI ROUTING & RESPONSIVENESS ---
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('wrapper-overlay');
-    const toggleSidebar = () => { sidebar.classList.toggle('show'); overlay.classList.toggle('show'); };
+    
+    // Updated Sidebar Toggle (Handles Mobile Overlay AND Desktop Collapse)
+    const toggleSidebar = () => { 
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle('show'); 
+            overlay.classList.toggle('show'); 
+        } else {
+            sidebar.classList.toggle('collapsed');
+        }
+    };
     
     document.getElementById('toggle-sidebar')?.addEventListener('click', toggleSidebar);
     document.getElementById('close-sidebar-mobile')?.addEventListener('click', toggleSidebar);
@@ -338,7 +366,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     currentExportData.forEach(row => {
                         const isProject = !row["Project / Tasks"].startsWith("    ");
                         if (isProject) { excelData.push([]); excelData.push([row["Project / Tasks"], row.Comment, row.Progress]); } 
-                        else { excelData.push([row["Project / Tasks"].replace("    ", "   ↳ "), row.Comment, row.Progress]); }
+                        else { excelData.push([row["Project / Tasks"].replace("    ", "  ↳ "), row.Comment, row.Progress]); }
                     });
                     const ws = XLSX.utils.aoa_to_sheet(excelData);
                     ws['!cols'] = [{ wch: 45 }, { wch: 35 }, { wch: 15 }]; 
@@ -565,7 +593,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
             `;
 
-            // Attach Custom Clipboard Logic
             document.querySelectorAll('#det-body .copy-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.preventDefault(); e.stopPropagation();
@@ -595,7 +622,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         };
 
-        // Actions
         document.getElementById('pwd-search-input').addEventListener('input', (e) => renderPwdList(e.target.value.toLowerCase()));
         
         document.getElementById('pwd-back-btn').addEventListener('click', () => {
@@ -639,58 +665,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const payload = { user_id: currentUser.id, service_name, website, folder_id, username, encrypted_password, updated_at: new Date().toISOString() };
                 if (id) await supabaseClient.from('passwords').update(payload).eq('id', id); else await supabaseClient.from('passwords').insert([payload]);
                 if(pwdModalInstance) pwdModalInstance.hide(); await fetchVaultData();
-                if(id && vaultData.currentItem === id) renderPwdDetails(vaultData.items.find(i => i.id === id)); // refresh detail view
+                if(id && vaultData.currentItem === id) renderPwdDetails(vaultData.items.find(i => i.id === id));
             } catch(e) { showErr("Failed to save", e); actionSpinner.classList.add('d-none'); }
         });
-    }
-
-    // ==========================================
-    // MODULE 5: PDF UNLOCKER (IFRAME)
-    // ==========================================
-    // No JS required for the iframe
-
-    // ==========================================
-    // MODULE 6: FLASHCARDS 
-    // ==========================================
-    const decksList = document.getElementById('decks-list');
-    if (decksList) {
-        let currentDeckId = null, fcCards = [], fcIndex = 0; const fcSpinner = document.getElementById('fc-spinner'); const todayStr = new Date().toISOString().split('T')[0];
-        window.gradeCard = async (grade) => {
-            if(!fcCards.length) return; const card = fcCards[fcIndex]; let ease = card.ease || 2.5; let interval = card.interval || 0;
-            if (grade === 'hard') { interval = 1; ease = Math.max(1.3, ease - 0.2); } else if (grade === 'good') { interval = (interval === 0) ? 1 : interval * 2; } else if (grade === 'easy') { interval = (interval === 0) ? 4 : Math.round(interval * ease); ease += 0.15; }
-            const nextReview = new Date(); nextReview.setDate(nextReview.getDate() + interval);
-            fcSpinner.classList.remove('d-none'); await supabaseClient.from('flashcards').update({ interval, ease, next_review: nextReview.toISOString().split('T')[0] }).eq('id', card.id);
-            fcCards.splice(fcIndex, 1); if(fcIndex >= fcCards.length) fcIndex = 0; fcSpinner.classList.add('d-none'); showCard();
-        };
-        const fetchDecks = async () => {
-            decksList.innerHTML = `<div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div></div>`;
-            const { data } = await supabaseClient.from('flashcard_decks').select('*'); decksList.innerHTML = '';
-            data?.forEach(d => {
-                const btn = document.createElement('button'); btn.className = 'list-group-item list-group-item-action border-0 small fw-medium text-secondary'; btn.innerHTML = `<i class="bi bi-folder2 text-warning me-2"></i>${d.title}`;
-                btn.onclick = async () => {
-                    currentDeckId = d.id; document.getElementById('active-deck-title').innerHTML = `<i class="bi bi-collection"></i> ${d.title}`; document.getElementById('study-area').classList.remove('d-none'); document.getElementById('delete-deck-btn').classList.remove('d-none');
-                    fcSpinner.classList.remove('d-none'); const res = await supabaseClient.from('flashcards').select('*').eq('deck_id', d.id).lte('next_review', todayStr); fcSpinner.classList.add('d-none');
-                    fcCards = res.data || []; fcIndex = 0; showCard();
-                };
-                decksList.appendChild(btn);
-            });
-        };
-        const showCard = () => {
-            document.getElementById('flashcard-container').classList.remove('flipped');
-            if(!fcCards.length) { document.getElementById('fc-front').textContent = "All caught up!"; document.getElementById('fc-back').textContent = "No cards due today."; document.getElementById('sm2-buttons').classList.add('d-none'); } 
-            else { document.getElementById('fc-front').textContent = fcCards[fcIndex].question; document.getElementById('fc-back').textContent = fcCards[fcIndex].answer; document.getElementById('sm2-buttons').classList.remove('d-none'); }
-        };
-        document.getElementById('new-deck-btn').addEventListener('click', async () => { const t = prompt("Deck Title:"); if(t) { await supabaseClient.from('flashcard_decks').insert([{ user_id: currentUser.id, title: t.trim() }]); fetchDecks(); } });
-        document.getElementById('delete-deck-btn').addEventListener('click', async () => { if(!confirm("Delete deck?")) return; await supabaseClient.from('flashcard_decks').delete().eq('id', currentDeckId); document.getElementById('study-area').classList.add('d-none'); document.getElementById('delete-deck-btn').classList.add('d-none'); fetchDecks(); });
-        document.getElementById('delete-card-btn').addEventListener('click', async (e) => { e.stopPropagation(); if(!confirm("Delete card?")) return; await supabaseClient.from('flashcards').delete().eq('id', fcCards[fcIndex].id); fcCards.splice(fcIndex, 1); if(fcIndex >= fcCards.length) fcIndex = 0; showCard(); });
-        document.getElementById('flashcard-container').addEventListener('click', function() { this.classList.toggle('flipped'); });
-        document.getElementById('add-fc-form').addEventListener('submit', async (e) => {
-            e.preventDefault(); const q = document.getElementById('new-fc-q').value, a = document.getElementById('new-fc-a').value; if(!q || !a || !currentDeckId) return;
-            const btn = document.getElementById('add-fc-btn'); btn.disabled = true;
-            await supabaseClient.from('flashcards').insert([{ deck_id: currentDeckId, question: q.trim(), answer: a.trim() }]); document.getElementById('new-fc-q').value=''; document.getElementById('new-fc-a').value=''; 
-            const res = await supabaseClient.from('flashcards').select('*').eq('deck_id', currentDeckId).lte('next_review', todayStr); fcCards = res.data || []; fcIndex = fcCards.length-1; showCard(); btn.disabled = false;
-        });
-        fetchDecks();
     }
 
     // ==========================================
@@ -767,7 +744,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         exportBtn.addEventListener('click', (e) => {
             const btn = e.currentTarget; const originalText = btn.innerHTML;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>'; btn.disabled = true;
-            setTimeout(() => { // Yield to show spinner
+            setTimeout(() => { 
                 try {
                     const element = document.createElement('div'); element.innerHTML = `<h2>${titleInp.value}</h2><p style="color:gray; font-size: 12px;">${lastUpdatedText.textContent}</p><hr/>${quillKB.root.innerHTML}`; 
                     html2pdf().set({ margin: 10, filename: `${titleInp.value}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(element).save();

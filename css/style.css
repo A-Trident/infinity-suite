@@ -1,3 +1,6 @@
+/* 1. Typography Upgrade */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 :root {
     --sidebar-width: 260px;
     --primary-color: #175DDC;
@@ -7,8 +10,45 @@
 
 body, html {
     height: 100%; margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /*font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;*/
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     overflow: hidden; background-color: #f4f5f7;
+}
+/* 2. Modern Soft Shadows */
+.shadow-sm {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+}
+
+/* 3. Tactile Cards */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025) !important;
+}
+
+/* 4. Glassmorphism Modal & Overlay Backdrops */
+.modal-backdrop, .wrapper-overlay {
+    background-color: rgba(15, 23, 42, 0.4) !important; /* Slightly cool-toned dark */
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* 5. Smoother Module Transitions */
+.module-view {
+    animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+@keyframes slideUpFade {
+    from { 
+        opacity: 0; 
+        transform: translateY(8px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
 }
 
 /* --- 1. CORE LAYOUT & STRICT FLEX PHYSICS --- */
@@ -16,7 +56,7 @@ body, html {
 
 #sidebar {
     width: var(--sidebar-width); min-width: var(--sidebar-width); height: 100dvh;
-    transition: transform 0.3s ease; z-index: 1050; overflow-y: auto; background: #fff;
+    transition: all 0.3s ease; z-index: 1050; overflow-y: auto; background: #fff;
     border-right: 1px solid var(--border-color);
 }
 
@@ -27,36 +67,35 @@ body, html {
     min-height: 0; overflow: hidden !important; padding: 1rem !important; 
 }
 
-.module-view { 
-    display: flex !important; flex-direction: column; flex: 1; 
-    min-height: 0; animation: fadeIn 0.3s; 
-}
+.module-view { display: flex !important; flex-direction: column; flex: 1; min-height: 0; animation: fadeIn 0.3s; }
 .module-view.d-none { display: none !important; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* CRITICAL FIX: Only target rows explicitly defined as h-100 to prevent Project Table overlaps */
 .module-view > .row.h-100 { display: flex; flex: 1; flex-wrap: nowrap; margin: 0; min-height: 0; height: 100%; }
 .module-view > .row.h-100 > .col-md-3, .module-view > .row.h-100 > .col-md-9 { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 
 @media (min-width: 769px) {
     .module-view > .row.h-100 > .col-md-3 { flex: 0 0 25%; max-width: 25%; }
     .module-view > .row.h-100 > .col-md-9 { flex: 0 0 75%; max-width: 75%; }
+    
+    /* NEW: Desktop sidebar collapse logic */
+    #sidebar.collapsed {
+        margin-left: calc(-1 * var(--sidebar-width));
+    }
 }
 
 .overflow-auto { flex: 1; min-height: 0; overflow-y: auto !important; padding-bottom: 1rem; }
 .text-truncate-safe { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* --- 2. PASSWORD MANAGER (BITWARDEN THEME) --- */
+/* --- 2. PASSWORD MANAGER --- */
 .pwd-folder-pane { background-color: var(--primary-color); color: #fff; transition: width 0.3s ease, padding 0.3s ease; }
 .pwd-folder-pane .nav-link { color: rgba(255,255,255,0.8); padding: 8px 16px; border-radius: 6px; margin: 2px 12px; cursor: pointer; font-size: 0.9rem; }
 .pwd-folder-pane .nav-link:hover { background-color: rgba(255,255,255,0.1); color: #fff; }
 .pwd-folder-pane .nav-link.active { background-color: rgba(255,255,255,0.2); color: #fff; font-weight: 600; }
-
 .pwd-list-pane { background-color: var(--bg-light); border-right: 1px solid var(--border-color); }
-.pwd-item-btn { background: transparent; border: none; border-bottom: 1px solid var(--border-color); padding: 12px 16px; transition: background 0.2s; width: 100%; text-align: left; display: flex; align-items: center; min-width: 0; }
+.pwd-item-btn { background: transparent; border: none; border-bottom: 1px solid var(--border-color); padding: 12px 16px; transition: background 0.2s; width: 100%; text-align: left; display: flex; align-items: center; min-width: 0; cursor: pointer;}
 .pwd-item-btn:hover { background: #f3f4f6; }
 .pwd-item-btn.active { background: #fff; border-left: 4px solid var(--primary-color); }
-
 .pwd-detail-card { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1.5rem; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05); min-width: 0; }
 .pwd-detail-card-header { background: var(--bg-light); padding: 10px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.75rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
 .pwd-detail-card-body { padding: 16px; min-width: 0; }
@@ -66,7 +105,6 @@ body, html {
 #notes-list, #kb-list, #todo-categories { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 1rem; }
 #flashcards-view .col-md-9 { overflow-y: auto !important; overflow-x: hidden; padding-bottom: 3rem !important; }
 #study-area { width: 100%; margin-bottom: 2rem; }
-
 #note-editor-wrapper, #kb-editor-wrapper { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
 .ql-container.ql-snow { flex: 1; min-height: 0; display: flex; flex-direction: column; border: none !important; overflow: hidden; }
 .ql-editor { flex: 1; min-height: 0; overflow-y: auto !important; font-size: 0.95rem; padding-bottom: 4rem !important; }
@@ -122,8 +160,7 @@ body, html {
     #pwd-right-pane:not(.d-none) { display: flex !important; position: absolute; inset: 0; z-index: 10; background: #fff; }
 }
 
-iframe {
-            width: 100%;
-            height: 100vh;
-            border: none;
-        }
+iframe { width: 100%; height: 100vh; border: none; }
+.btn { min-height: 42px; transition: all 0.2s ease-in-out; }
+.spinner-border-sm { width: 1.2rem; height: 1.2rem; border-width: 0.15em; }
+.form-control:focus { box-shadow: none; border: 1px solid #0d6efd !important; background-color: #fff !important; }
